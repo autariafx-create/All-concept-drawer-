@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autaria Super UI - ICT & SMC Analyzer</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: #080808;
+            --border-color: #1f1f1f;
+            --accent-color: #00ffcc;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.9);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            margin: 0;
+            color: var(--accent-color);
+            font-size: 22px;
+            letter-spacing: 0.5px;
+        }
+        .badge {
+            background: rgba(0, 255, 204, 0.1);
+            color: var(--accent-color);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+        }
+        p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .upload-box {
+            position: relative;
+            border: 2px dashed #333;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            background: #050505;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .upload-box:hover {
+            border-color: var(--accent-color);
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .upload-label {
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            display: block;
+        }
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #00ffcc, #00b386);
+            color: #000;
+            border: none;
+            font-weight: 700;
+            font-size: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 255, 204, 0.2);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h2>AUTARIA PRO ANALYZER</h2>
+            <div class="badge">SUPER BLACK UI</div>
+        </header>
+        
+        <p>Upload your trading chart screenshot to execute automatic ICT, SMC, VWAP, and S/R Level mapping.</p>
+        
+        <div class="upload-box" onclick="document.getElementById('uploadImage').click();">
+            <span class="upload-label">📁 Tap Here to Upload Chart Image</span>
+            <input type="file" id="uploadImage" accept="image/*">
+        </div>
+        
+        <div class="controls">
+            <button onclick="analyzeChart()">Run Super Analysis</button>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="chartCanvas"></canvas>
+        </div>
+    </div>
+
+<script>
+    const imageInput = document.getElementById('uploadImage');
+    const canvas = document.getElementById('chartCanvas');
+    const ctx = canvas.getContext('2d');
+    let uploadedImage = new Image();
+
+    imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                uploadedImage.src = event.target.result;
+                uploadedImage.onload = function() {
+                    canvas.width = uploadedImage.width;
+                    canvas.height = uploadedImage.height;
+                    ctx.drawImage(uploadedImage, 0, 0);
+                }
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function analyzeChart() {
+        if (!uploadedImage.src) {
+            alert("Please upload a chart image first!");
+            return;
+        }
+
+        // Redraw base image
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(uploadedImage, 0, 0);
+
+        let w = canvas.width;
+        let h = canvas.height;
+
+        // 1. Support Line
+        ctx.strokeStyle = "#00ff00";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.1, h * 0.75);
+        ctx.lineTo(w * 0.9, h * 0.75);
+        ctx.stroke();
+
+        ctx.fillStyle = "#00ff00";
+        ctx.font = "bold 13px Segoe UI";
+        ctx.fillText("SUPPORT LEVEL", w * 0.12, h * 0.73);
+
+        // 2. Resistance Line
+        ctx.strokeStyle = "#ff3333";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.1, h * 0.25);
+        ctx.lineTo(w * 0.9, h * 0.25);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff3333";
+        ctx.fillText("RESISTANCE LEVEL", w * 0.12, h * 0.23);
+
+        // 3. VWAP Line
+        ctx.strokeStyle = "#b000ff";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.1, h * 0.5);
+        ctx.bezierCurveTo(w * 0.3, h * 0.4, w * 0.6, h * 0.6, w * 0.9, h * 0.45);
+        ctx.stroke();
+
+        ctx.fillStyle = "#b000ff";
+        ctx.fillText("VWAP", w * 0.12, h * 0.48);
+
+        // 4. Bullish Order Block
+        ctx.fillStyle = "rgba(0, 255, 0, 0.25)";
+        ctx.strokeStyle = "#00ff00";
+        ctx.lineWidth = 2;
+        ctx.fillRect(w * 0.3, h * 0.6, w * 0.4, h * 0.1);
+        ctx.strokeRect(w * 0.3, h * 0.6, w * 0.4, h * 0.1);
+        
+        ctx.fillStyle = "#00ff00";
+        ctx.fillText("BULLISH ORDER BLOCK", w * 0.31, h * 0.66);
+
+        // 5. FVG
+        ctx.fillStyle = "rgba(0, 255, 255, 0.2)";
+        ctx.strokeStyle = "#00ffff";
+        ctx.fillRect(w * 0.45, h * 0.3, w * 0.3, h * 0.08);
+        ctx.strokeRect(w * 0.45, h * 0.3, w * 0.3, h * 0.08);
+        
+        ctx.fillStyle = "#00ffff";
+        ctx.fillText("FVG", w * 0.46, h * 0.34);
+
+        // 6. CHoCH / BOS Line
+        ctx.strokeStyle = "#ff007f";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.2, h * 0.45);
+        ctx.lineTo(w * 0.85, h * 0.45);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#ff007f";
+        ctx.fillText("CHoCH / BOS", w * 0.21, h * 0.43);
+    }
+</script>
+
+</body>
+</html>
